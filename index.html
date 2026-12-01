@@ -83,14 +83,12 @@
     <header class="w-full border-b border-white/10 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
-                    <i data-lucide="book-open" class="w-5 h-5"></i>
-                </div>
+                    <img src="mtsn.png" alt="Logo MTsN" style="height: 40px; width: 40px; object-fit: contain; border-radius: 8px;">
                 <div>
                     <h1 class="font-display font-bold text-base sm:text-lg tracking-tight text-white leading-tight">
-                        Random Picker <span class="text-amber-400">Surah Al-Qur'an</span>
+                        Random Picker 
                     </h1>
-                    <p class="text-[11px] text-indigo-200/80 hidden sm:block">Undian Surah Ujian Peserta • Tanpa Pengulangan</p>
+                    <h1 class="font-bold text-amber-400">MTSN 1 Luwu Timur</h1>
                 </div>
             </div>
 
@@ -98,7 +96,7 @@
                 <!-- Tombol Pintas Gulir ke Kelola Surah -->
                 <a href="#manageSection" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-100 transition-colors flex items-center gap-2 text-xs sm:text-sm font-medium border border-white/10">
                     <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
-                    <span class="hidden sm:inline">Bank Surah</span>
+                    <span class="hidden sm:inline">Database</span>
                 </a>
 
                 <!-- Toggle Suara -->
@@ -125,7 +123,7 @@
         <section id="stageSection" class="w-full flex flex-col items-center justify-center min-h-[calc(100vh-8.5rem)]">
             
             <!-- Kartu Utama Panggung Undian -->
-            <div id="stageCard" class="w-full glass-panel rounded-[2rem] border border-white/40 shadow-2xl shadow-indigo-950/60 p-6 sm:p-12 md:p-14 flex flex-col items-center justify-between min-h-[460px] sm:min-h-[520px] relative overflow-hidden transition-all duration-500">
+            <div id="stageCard" class="w-full glass-panel rounded-[2rem] border border-white/40 shadow-2xl shadow-indigo-950/60 p-6 flex flex-col items-center justify-between min-h-[460px] sm:min-h-[520px] relative overflow-hidden transition-all duration-500">
                 
                 <!-- Efek Cahaya Latar Dinamis -->
                 <div id="glowOrb1" class="absolute -top-32 -right-32 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none transition-all duration-700"></div>
@@ -151,6 +149,14 @@
                         </span>
                     </div>
                 </div>
+                    <!-- Wadah Logo Kegiatan -->
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-top:20px;">
+                    <!-- Logo 1 -->
+                    <img src="mtsn.png" alt="Logo Kegiatan 1" style="height: 150px; width: auto; object-fit: contain;">
+  
+                    <!-- Logo 2 -->
+                    <img src="porseda.png" alt="Logo Kegiatan 2" style="height: 150px; width: auto; object-fit: contain;">
+                    </div>
 
                 <!-- Area Tengah: Tampilan Surah & Tombol Acak Langsung di Bawahnya -->
                 <div class="my-auto py-8 sm:py-10 w-full flex flex-col items-center justify-center text-center z-10">
@@ -162,7 +168,7 @@
                     <!-- Bingkai Teks Surah -->
                     <div id="displayBox" class="w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 rounded-3xl transition-all duration-300">
                         <p id="sentenceDisplay" class="font-display font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-slate-800 leading-snug sm:leading-tight tracking-tight break-words">
-                            Tekan tombol "Acak Surah" untuk memulai
+                            Tekan tombol "Acak Undian" untuk memulai
                         </p>
                     </div>
 
@@ -172,15 +178,15 @@
                             <div id="spinProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 rounded-full transition-all duration-100 ease-linear" style="width: 0%"></div>
                         </div>
                         <p id="spinCountdownText" class="text-xs font-bold text-indigo-600 mt-2 tracking-wide uppercase animate-pulse">
-                            Mengacak surah pilihan...
+                            Mengacak undian pilihan...
                         </p>
                     </div>
 
-                    <!-- Keterangan Surah Terpilih -->
+                    <!-- Keterangan Undian Terpilih -->
                     <div id="sentenceMeta" class="mt-5 hidden">
                         <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-100/90 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold shadow-sm">
                             <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
-                            Surah telah dikunci & tidak akan muncul kembali
+                            Undian telah dikunci & tidak akan muncul kembali
                         </span>
                     </div>
 
@@ -188,7 +194,7 @@
                     <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3.5 mt-8">
                         <button id="spinBtn" onclick="startRandomPick()" class="w-full sm:w-auto px-10 py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:via-teal-500 hover:to-indigo-500 active:scale-[0.98] text-white font-display font-extrabold text-lg sm:text-xl shadow-xl shadow-emerald-600/30 transition-all flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                             <i id="spinBtnIcon" data-lucide="shuffle" class="w-6 h-6"></i>
-                            <span id="spinBtnText">Acak Surah Sekarang</span>
+                            <span id="spinBtnText">Acak Undian Sekarang</span>
                         </button>
                     </div>
                 </div>
@@ -196,15 +202,15 @@
 
             <!-- Petunjuk Gulir ke Bawah -->
             <a href="#manageSection" class="mt-6 inline-flex items-center gap-2 text-xs font-medium text-indigo-200/70 hover:text-white transition-colors">
-                <span>Gulir ke bawah untuk kelola Bank Surah & Riwayat</span>
+                <span>Gulir ke bawah untuk kelola Database & Riwayat</span>
                 <i data-lucide="chevron-down" class="w-4 h-4 animate-bounce"></i>
             </a>
         </section>
 
-        <!-- BAGIAN 2 (DI BAWAH): BANK SURAH & RIWAYAT TERPILIH -->
+        <!-- BAGIAN 2 (DI BAWAH): DATABASE & RIWAYAT TERPILIH -->
         <section id="manageSection" class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start pt-4 border-t border-white/10">
             
-            <!-- Kolom Kiri: Panel Manajemen Bank Surah -->
+            <!-- Kolom Kiri: Panel Manajemen Database -->
             <div class="lg:col-span-6 bg-white/95 backdrop-blur-md rounded-3xl border border-white/20 shadow-xl p-6 sm:p-7 flex flex-col">
                 <div class="flex items-center justify-between mb-5">
                     <div class="flex items-center gap-3">
@@ -212,8 +218,8 @@
                             <i data-lucide="book-marked" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="font-display font-bold text-lg text-slate-800">Bank Surah Al-Qur'an</h2>
-                            <p class="text-xs text-slate-500">Daftar surah yang siap diundi</p>
+                            <h2 class="font-display font-bold text-lg text-slate-800">Database Undian</h2>
+                            <p class="text-xs text-slate-500">Daftar  yang siap diundi</p>
                         </div>
                     </div>
                     <span id="totalPoolBadge" class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-100">
@@ -221,17 +227,17 @@
                     </span>
                 </div>
 
-                <!-- Form Tambah Surah -->
+                <!-- Form Tambah Database -->
                 <div class="mb-5">
                     <label for="sentenceInput" class="block text-xs font-bold text-slate-600 mb-2">
-                        Tambah Surah Baru <span class="text-slate-400 font-normal">(Pisahkan dengan Enter untuk input banyak sekaligus)</span>
+                        Tambah Database Baru <span class="text-slate-400 font-normal">(Pisahkan dengan Enter untuk input banyak sekaligus)</span>
                     </label>
-                    <textarea id="sentenceInput" rows="3" placeholder="Ketik atau tempel nama surah di sini...&#10;Contoh:&#10;QS. Al-Mulk (67)&#10;QS. Al-Waqi'ah (56)" class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 p-3.5 text-sm text-slate-800 placeholder:text-slate-400 transition-all resize-none outline-none"></textarea>
+                    <textarea id="sentenceInput" rows="3" placeholder="Ketik atau tempel nama undian di sini...&#10;Contoh:&#10;QS. Al-Mulk (67)&#10;QS. Al-Waqi'ah (56)" class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 p-3.5 text-sm text-slate-800 placeholder:text-slate-400 transition-all resize-none outline-none"></textarea>
                     
                     <div class="flex flex-wrap items-center gap-2 mt-3">
                         <button onclick="addSentences()" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2 shadow-sm">
                             <i data-lucide="plus" class="w-4 h-4"></i>
-                            Tambah Surah
+                            Tambah Database
                         </button>
                         <button onclick="loadSampleSentences()" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors" title="Muat 37 Surah Juz 'Amma">
                             + Juz 30
@@ -267,7 +273,7 @@
                             <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="font-display font-bold text-lg text-slate-800">Riwayat Surah Terpilih</h2>
+                            <h2 class="font-display font-bold text-lg text-slate-800">Riwayat Undian Terpilih</h2>
                             <p class="text-xs text-slate-500">Otomatis dikecualikan dari undian berikutnya</p>
                         </div>
                     </div>
@@ -537,7 +543,7 @@
             spinBtnIcon.classList.add('animate-spin');
             sentenceMeta.classList.add('hidden');
             resultLabel.classList.remove('hidden');
-            resultLabel.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-emerald-600 animate-spin"></i> <span>Mengacak Surah Peserta...</span>`;
+            resultLabel.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-emerald-600 animate-spin"></i> <span>Mengacak Undian Peserta...</span>`;
             lucide.createIcons();
 
             // Tampilkan progress bar durasi acak
@@ -577,12 +583,12 @@
                     // Perlambatan bertahap di 40% waktu terakhir untuk efek dramatis
                     if (progress > 60 && progress <= 82) {
                         intervalTime = 110;
-                        spinCountdownText.textContent = "Memperlambat putaran...";
+                        spinCountdownText.textContent = "Mengacak undian secara acak...";
                     } else if (progress > 82) {
                         intervalTime = 210;
                         spinCountdownText.textContent = "Hampir terpilih...";
                     } else {
-                        spinCountdownText.textContent = "Mengacak surah secara acak...";
+                        spinCountdownText.textContent = "Mengacak undian secara acak...";
                     }
                     setTimeout(spinStep, intervalTime);
                 } else {
@@ -642,14 +648,14 @@
             sentenceDisplay.className = "font-display font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-emerald-800 leading-snug sm:leading-tight tracking-tight break-words winner-reveal";
             sentenceDisplay.textContent = selectedItem.text;
 
-            resultLabel.innerHTML = `<i data-lucide="award" class="w-4 h-4 text-amber-500"></i> <span class="text-emerald-700">Surah Terpilih untuk Peserta</span>`;
+            resultLabel.innerHTML = `<i data-lucide="award" class="w-4 h-4 text-amber-500"></i> <span class="text-emerald-700">Undian Terpilih untuk Peserta</span>`;
             sentenceMeta.classList.remove('hidden');
 
             statusBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 shadow-sm";
             statusBadge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Terpilih`;
 
             spinBtn.disabled = state.available.length === 0;
-            spinBtnText.textContent = state.available.length > 0 ? "Acak Surah Berikutnya" : "Semua Surah Selesai";
+            spinBtnText.textContent = state.available.length > 0 ? "Acak Undian Berikutnya" : "Semua Undian Selesai";
 
             playWinSound();
             triggerConfetti();
@@ -800,7 +806,7 @@
             resetMainDisplay();
             saveState();
             renderAll();
-            showToast("Seluruh bank surah telah dikosongkan.", "info");
+            showToast("Seluruh database telah dikosongkan.", "info");
         }
 
         function resetMainDisplay() {
@@ -817,7 +823,7 @@
             displayBox.className = "w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 rounded-3xl transition-all duration-300";
 
             sentenceDisplay.className = "font-display font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-slate-800 leading-snug sm:leading-tight tracking-tight break-words";
-            sentenceDisplay.textContent = 'Tekan tombol "Acak Surah" untuk memulai';
+            sentenceDisplay.textContent = 'Tekan tombol "Acak Undian" untuk memulai';
             sentenceMeta.classList.add('hidden');
             resultLabel.classList.add('hidden');
 
@@ -847,7 +853,7 @@
                 } else if (total === 0) {
                     spinBtnText.textContent = "Daftar Surah Kosong";
                 } else {
-                    spinBtnText.textContent = state.used.length > 0 ? "Acak Surah Berikutnya" : "Acak Surah Sekarang";
+                    spinBtnText.textContent = state.used.length > 0 ? "Acak Undian Berikutnya" : "Acak Undian Sekarang";
                 }
             }
 
@@ -979,7 +985,7 @@
                     closeConfirmModal();
                 };
             } else if (action === 'clearAll') {
-                title.textContent = "Hapus Seluruh Bank Surah?";
+                title.textContent = "Hapus Seluruh Database?";
                 desc.textContent = "Tindakan ini akan menghapus semua surah baik yang tersedia maupun yang ada di riwayat. Data tidak dapat dikembalikan.";
                 confirmBtn.className = "px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors shadow-sm";
                 confirmBtn.onclick = () => {
