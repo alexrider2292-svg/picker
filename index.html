@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Picker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti untuk efek perayaan saat kalimat terpilih -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            display: ['Plus Jakarta Sans', 'sans-serif'],
+                        },
+                        animation: {
+                            'pulse-fast': 'pulse 0.8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                            'bounce-short': 'bounce 0.5s ease-in-out 2',
+                            'glow': 'glow 2s ease-in-out infinite alternate',
+                        },
+                        keyframes: {
+                            glow: {
+                                '0%': { boxShadow: '0 0 20px rgba(99, 102, 241, 0.2)' },
+                                '100%': { boxShadow: '0 0 45px rgba(139, 92, 246, 0.45)' }
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        /* Fallback font & animasi kustom agar tetap berfungsi mandiri */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top center, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+        }
+        .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+        }
+        @keyframes glow {
+            0% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.25); }
+            100% { box-shadow: 0 0 45px rgba(139, 92, 246, 0.5); }
+        }
+        .animate-glow {
+            animation: glow 1.2s ease-in-out infinite alternate;
+        }
+        @keyframes textRoll {
+            0% { opacity: 0.55; transform: translateY(4px) scale(0.99); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .rolling-text {
+            animation: textRoll 0.08s ease-out;
+        }
+        @keyframes winnerPop {
+            0% { transform: scale(0.88); opacity: 0; }
+            60% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .winner-reveal {
+            animation: winnerPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+
+    <!-- Header Ringkas -->
+    <header class="w-full border-b border-white/10 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                    <img src="mtsn.png" alt="Logo MTsN" style="height: 40px; width: 40px; object-fit: contain; border-radius: 8px;">
+                <div>
+                    <h1 class="font-display font-bold text-base sm:text-lg tracking-tight text-white leading-tight">
+                        Random Picker 
+                    </h1>
+                    <h1 class="font-bold text-amber-400">MTSN 1 Luwu Timur</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Tombol Pintas Gulir ke Kelola Surah -->
+                <a href="#manageSection" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-100 transition-colors flex items-center gap-2 text-xs sm:text-sm font-medium border border-white/10">
+                    <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
+                    <span class="hidden sm:inline">Database</span>
+                </a>
+
+                <!-- Toggle Suara -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center gap-2 text-sm font-medium border border-white/10" title="Aktifkan/Matikan Suara">
+                    <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="hidden md:inline text-xs" id="soundText">Suara Aktif</span>
+                </button>
+                
+                <!-- Mode Layar Penuh -->
+                <button onclick="toggleFullscreen()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/10" title="Layar Penuh">
+                    <i data-lucide="maximize" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col gap-12">
+        
+        <!-- Notifikasi Toast (Pengganti Alert) -->
+        <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- BAGIAN 1 (FOKUS UTAMA): PANGGUNG PENGUNDIAN SURAH -->
+        <section id="stageSection" class="w-full flex flex-col items-center justify-center min-h-[calc(100vh-8.5rem)]">
+            
+            <!-- Kartu Utama Panggung Undian -->
+            <div id="stageCard" class="w-full glass-panel rounded-[2rem] border border-white/40 shadow-2xl shadow-indigo-950/60 p-6 flex flex-col items-center justify-between min-h-[460px] sm:min-h-[520px] relative overflow-hidden transition-all duration-500">
+                
+                <!-- Efek Cahaya Latar Dinamis -->
+                <div id="glowOrb1" class="absolute -top-32 -right-32 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none transition-all duration-700"></div>
+                <div id="glowOrb2" class="absolute -bottom-32 -left-32 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none transition-all duration-700"></div>
+                <div id="spotlightBg" class="absolute inset-0 bg-gradient-to-b from-amber-400/0 via-amber-400/0 to-amber-400/0 pointer-events-none transition-all duration-700"></div>
+
+                <!-- Baris Atas: Status di Kiri & Statistik Tersisa/Selesai di Pojok Kanan Atas -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-3 z-10">
+                    <span id="statusBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-100 text-indigo-800 shadow-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                        Siap Mengundi
+                    </span>
+
+                    <div class="ml-auto flex items-center gap-3 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100/90 border border-slate-200/80 px-4 py-1.5 rounded-full shadow-sm">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                            Tersisa: <strong id="remainingCount" class="text-indigo-700 font-extrabold text-sm sm:text-base">0</strong>
+                        </span>
+                        <span class="text-slate-300">|</span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            Selesai: <strong id="usedCount" class="text-emerald-700 font-extrabold text-sm sm:text-base">0</strong>
+                        </span>
+                    </div>
+                </div>
+                    <!-- Wadah Logo Kegiatan -->
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-top:20px;">
+                    <!-- Logo 1 -->
+                    <img src="mtsn.png" alt="Logo Kegiatan 1" style="height: 150px; width: auto; object-fit: contain;">
+  
+                    <!-- Logo 2 -->
+                    <img src="porseda.png" alt="Logo Kegiatan 2" style="height: 150px; width: auto; object-fit: contain;">
+                    </div>
+
+                <!-- Area Tengah: Tampilan Surah & Tombol Acak Langsung di Bawahnya -->
+                <div class="my-auto py-8 sm:py-10 w-full flex flex-col items-center justify-center text-center z-10">
+                    <div id="resultLabel" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 text-xs uppercase tracking-widest font-extrabold text-slate-500 mb-5 hidden">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                        <span>Surah Ujian Peserta</span>
+                    </div>
+                    
+                    <!-- Bingkai Teks Surah -->
+                    <div id="displayBox" class="w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 rounded-3xl transition-all duration-300">
+                        <p id="sentenceDisplay" class="font-display font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-slate-800 leading-snug sm:leading-tight tracking-tight break-words">
+                            Tekan tombol "Acak Undian" untuk memulai
+                        </p>
+                    </div>
+
+                    <!-- Indikator Progress Bar saat Mengacak -->
+                    <div id="spinProgressWrapper" class="w-full max-w-md mx-auto mt-6 hidden">
+                        <div class="h-2.5 w-full bg-slate-200 rounded-full overflow-hidden p-0.5 shadow-inner">
+                            <div id="spinProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 rounded-full transition-all duration-100 ease-linear" style="width: 0%"></div>
+                        </div>
+                        <p id="spinCountdownText" class="text-xs font-bold text-indigo-600 mt-2 tracking-wide uppercase animate-pulse">
+                            Mengacak undian pilihan...
+                        </p>
+                    </div>
+
+                    <!-- Keterangan Undian Terpilih -->
+                    <div id="sentenceMeta" class="mt-5 hidden">
+                        <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-100/90 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold shadow-sm">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+                            Undian telah dikunci & tidak akan muncul kembali
+                        </span>
+                    </div>
+
+                    <!-- Tombol Aksi Utama Tepat di Bawah Nama Surah -->
+                    <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3.5 mt-8">
+                        <button id="spinBtn" onclick="startRandomPick()" class="w-full sm:w-auto px-10 py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:via-teal-500 hover:to-indigo-500 active:scale-[0.98] text-white font-display font-extrabold text-lg sm:text-xl shadow-xl shadow-emerald-600/30 transition-all flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i id="spinBtnIcon" data-lucide="shuffle" class="w-6 h-6"></i>
+                            <span id="spinBtnText">Acak Undian Sekarang</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Petunjuk Gulir ke Bawah -->
+            <a href="#manageSection" class="mt-6 inline-flex items-center gap-2 text-xs font-medium text-indigo-200/70 hover:text-white transition-colors">
+                <span>Gulir ke bawah untuk kelola Database & Riwayat</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 animate-bounce"></i>
+            </a>
+        </section>
+
+        <!-- BAGIAN 2 (DI BAWAH): DATABASE & RIWAYAT TERPILIH -->
+        <section id="manageSection" class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start pt-4 border-t border-white/10">
+            
+            <!-- Kolom Kiri: Panel Manajemen Database -->
+            <div class="lg:col-span-6 bg-white/95 backdrop-blur-md rounded-3xl border border-white/20 shadow-xl p-6 sm:p-7 flex flex-col">
+                <div class="flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-700">
+                            <i data-lucide="book-marked" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-800">Database Undian</h2>
+                            <p class="text-xs text-slate-500">Daftar  yang siap diundi</p>
+                        </div>
+                    </div>
+                    <span id="totalPoolBadge" class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-100">
+                        0 Total
+                    </span>
+                </div>
+
+                <!-- Form Tambah Database -->
+                <div class="mb-5">
+                    <label for="sentenceInput" class="block text-xs font-bold text-slate-600 mb-2">
+                        Tambah Database Baru <span class="text-slate-400 font-normal">(Pisahkan dengan Enter untuk input banyak sekaligus)</span>
+                    </label>
+                    <textarea id="sentenceInput" rows="3" placeholder="Ketik atau tempel nama undian di sini...&#10;Contoh:&#10;QS. Al-Mulk (67)&#10;QS. Al-Waqi'ah (56)" class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 p-3.5 text-sm text-slate-800 placeholder:text-slate-400 transition-all resize-none outline-none"></textarea>
+                    
+                    <div class="flex flex-wrap items-center gap-2 mt-3">
+                        <button onclick="addSentences()" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2 shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Tambah Database
+                        </button>
+                        <button onclick="loadSampleSentences()" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors" title="Muat 37 Surah Juz 'Amma">
+                            + Juz 30
+                        </button>
+                        <button onclick="loadAll114Surahs()" class="py-2.5 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-xs font-bold transition-colors" title="Muat Seluruh 114 Surah Al-Qur'an">
+                            + 114 Surah
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Header Daftar Tersedia -->
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        Belum Terpilih (<span id="availableTabCount">0</span>)
+                    </span>
+                    <button onclick="openConfirmModal('clearAll')" class="text-xs font-semibold text-rose-500 hover:text-rose-700 transition-colors flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Hapus Semua
+                    </button>
+                </div>
+
+                <!-- Daftar Surah yang Belum Terpilih -->
+                <div id="availableList" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                    <!-- Item surah tersedia dirender di sini -->
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Riwayat Surah yang Sudah Diujikan -->
+            <div class="lg:col-span-6 bg-white/95 backdrop-blur-md rounded-3xl border border-white/20 shadow-xl p-6 sm:p-7 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-xl bg-indigo-100 text-indigo-700">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-800">Riwayat Undian Terpilih</h2>
+                            <p class="text-xs text-slate-500">Otomatis dikecualikan dari undian berikutnya</p>
+                        </div>
+                    </div>
+
+                    <button id="resetUsedBtn" onclick="openConfirmModal('resetUsed')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-xs font-bold transition-colors flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        Kembalikan Semua
+                    </button>
+                </div>
+
+                <div id="historyList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+                    <!-- Item riwayat akan dirender di sini -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Custom Modal Konfirmasi (Pengganti confirm() bawaan browser) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl transform transition-all scale-95 opacity-0" id="confirmModalContent">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4" id="modalIconContainer">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-2" id="modalTitle">Konfirmasi Tindakan</h3>
+            <p class="text-sm text-slate-600 mb-6 leading-relaxed" id="modalDescription">Apakah Anda yakin ingin melanjutkan?</p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors">
+                    Batal
+                </button>
+                <button id="modalConfirmBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors shadow-sm">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE & PENYIMPANAN DATA
+        // ==========================================
+        const STORAGE_KEY = 'porseda_random_surah_v1';
+        
+        // Daftar 37 Surah Juz 'Amma (Juz 30) sebagai preset bawaan
+        const JUZ_30_SURAHS = [
+            "78. QS. An-Naba' (40 Ayat)",
+            "79. QS. An-Nazi'at (46 Ayat)",
+            "80. QS. 'Abasa (42 Ayat)",
+            "81. QS. At-Takwir (29 Ayat)",
+            "82. QS. Al-Infitar (19 Ayat)",
+            "83. QS. Al-Mutaffifin (36 Ayat)",
+            "84. QS. Al-Insyiqaq (25 Ayat)",
+            "85. QS. Al-Buruj (22 Ayat)",
+            "86. QS. At-Tariq (17 Ayat)",
+            "87. QS. Al-A'la (19 Ayat)",
+            "88. QS. Al-Ghasyiyah (26 Ayat)",
+            "89. QS. Al-Fajr (30 Ayat)",
+            "90. QS. Al-Balad (20 Ayat)",
+            "91. QS. Asy-Syams (15 Ayat)",
+            "92. QS. Al-Lail (21 Ayat)",
+            "93. QS. Ad-Duha (11 Ayat)",
+            "94. QS. Asy-Syarh (8 Ayat)",
+            "95. QS. At-Tin (8 Ayat)",
+            "96. QS. Al-'Alaq (19 Ayat)",
+            "97. QS. Al-Qadr (5 Ayat)",
+            "98. QS. Al-Bayyinah (8 Ayat)",
+            "99. QS. Az-Zalzalah (8 Ayat)",
+            "100. QS. Al-'Adiyat (11 Ayat)",
+            "101. QS. Al-Qari'ah (11 Ayat)",
+            "102. QS. At-Takasur (8 Ayat)",
+            "103. QS. Al-'Asr (3 Ayat)",
+            "104. QS. Al-Humazah (9 Ayat)",
+            "105. QS. Al-Fil (5 Ayat)",
+            "106. QS. Quraisy (4 Ayat)",
+            "107. QS. Al-Ma'un (7 Ayat)",
+            "108. QS. Al-Kausar (3 Ayat)",
+            "109. QS. Al-Kafirun (6 Ayat)",
+            "110. QS. An-Nasr (3 Ayat)",
+            "111. QS. Al-Lahab (5 Ayat)",
+            "112. QS. Al-Ikhlas (4 Ayat)",
+            "113. QS. Al-Falaq (5 Ayat)",
+            "114. QS. An-Nas (6 Ayat)"
+        ];
+
+        // Daftar Lengkap 114 Surah Al-Qur'an
+        const ALL_114_SURAHS = [
+            "1. QS. Al-Fatihah (7 Ayat)", "2. QS. Al-Baqarah (286 Ayat)", "3. QS. Ali 'Imran (200 Ayat)",
+            "4. QS. An-Nisa' (176 Ayat)", "5. QS. Al-Ma'idah (120 Ayat)", "6. QS. Al-An'am (165 Ayat)",
+            "7. QS. Al-A'raf (206 Ayat)", "8. QS. Al-Anfal (75 Ayat)", "9. QS. At-Taubah (129 Ayat)",
+            "10. QS. Yunus (109 Ayat)", "11. QS. Hud (123 Ayat)", "12. QS. Yusuf (111 Ayat)",
+            "13. QS. Ar-Ra'd (43 Ayat)", "14. QS. Ibrahim (52 Ayat)", "15. QS. Al-Hijr (99 Ayat)",
+            "16. QS. An-Nahl (128 Ayat)", "17. QS. Al-Isra' (111 Ayat)", "18. QS. Al-Kahf (110 Ayat)",
+            "19. QS. Maryam (98 Ayat)", "20. QS. Taha (135 Ayat)", "21. QS. Al-Anbiya' (112 Ayat)",
+            "22. QS. Al-Hajj (78 Ayat)", "23. QS. Al-Mu'minun (118 Ayat)", "24. QS. An-Nur (64 Ayat)",
+            "25. QS. Al-Furqan (77 Ayat)", "26. QS. Asy-Syu'ara' (227 Ayat)", "27. QS. An-Naml (93 Ayat)",
+            "28. QS. Al-Qasas (88 Ayat)", "29. QS. Al-'Ankabut (69 Ayat)", "30. QS. Ar-Rum (60 Ayat)",
+            "31. QS. Luqman (34 Ayat)", "32. QS. As-Sajdah (30 Ayat)", "33. QS. Al-Ahzab (73 Ayat)",
+            "34. QS. Saba' (54 Ayat)", "35. QS. Fatir (45 Ayat)", "36. QS. Yasin (83 Ayat)",
+            "37. QS. As-Saffat (182 Ayat)", "38. QS. Sad (88 Ayat)", "39. QS. Az-Zumar (75 Ayat)",
+            "40. QS. Ghafir (85 Ayat)", "41. QS. Fussilat (54 Ayat)", "42. QS. Asy-Syura (53 Ayat)",
+            "43. QS. Az-Zukhruf (89 Ayat)", "44. QS. Ad-Dukhan (59 Ayat)", "45. QS. Al-Jasiyah (37 Ayat)",
+            "46. QS. Al-Ahqaf (35 Ayat)", "47. QS. Muhammad (38 Ayat)", "48. QS. Al-Fath (29 Ayat)",
+            "49. QS. Al-Hujurat (18 Ayat)", "50. QS. Qaf (45 Ayat)", "51. QS. Az-Zariyat (60 Ayat)",
+            "52. QS. At-Tur (49 Ayat)", "53. QS. An-Najm (62 Ayat)", "54. QS. Al-Qamar (55 Ayat)",
+            "55. QS. Ar-Rahman (78 Ayat)", "56. QS. Al-Waqi'ah (96 Ayat)", "57. QS. Al-Hadid (29 Ayat)",
+            "58. QS. Al-Mujadalah (22 Ayat)", "59. QS. Al-Hasyr (24 Ayat)", "60. QS. Al-Mumtahanah (13 Ayat)",
+            "61. QS. As-Saff (14 Ayat)", "62. QS. Al-Jumu'ah (11 Ayat)", "63. QS. Al-Munafiqun (11 Ayat)",
+            "64. QS. At-Taghabun (18 Ayat)", "65. QS. At-Talaq (12 Ayat)", "66. QS. At-Tahrim (12 Ayat)",
+            "67. QS. Al-Mulk (30 Ayat)", "68. QS. Al-Qalam (52 Ayat)", "69. QS. Al-Haqqah (52 Ayat)",
+            "70. QS. Al-Ma'arij (44 Ayat)", "71. QS. Nuh (28 Ayat)", "72. QS. Al-Jinn (28 Ayat)",
+            "73. QS. Al-Muzzammil (20 Ayat)", "74. QS. Al-Muddassir (56 Ayat)", "75. QS. Al-Qiyamah (40 Ayat)",
+            "76. QS. Al-Insan (31 Ayat)", "77. QS. Al-Mursalat (50 Ayat)",
+            ...JUZ_30_SURAHS
+        ];
+
+        let state = {
+            available: [], // Array objek { id, text }
+            used: [],      // Array objek { id, text, pickedAt }
+            current: null, // Objek surah yang sedang tampil di layar utama
+            soundEnabled: true,
+            isSpinning: false
+        };
+
+        let pendingModalAction = null;
+        let synth = null;
+
+        // ==========================================
+        // INISIALISASI APLIKASI
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadState();
+            renderAll();
+        });
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.available = parsed.available || [];
+                    state.used = parsed.used || [];
+                    state.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : true;
+                } else {
+                    // Muat surah Juz 30 (Juz 'Amma) sebagai bawaan awal agar langsung siap dipakai
+                    state.available = JUZ_30_SURAHS.map((text, idx) => ({
+                        id: Date.now() + idx,
+                        text: text
+                    }));
+                    saveState();
+                }
+            } catch (e) {
+                console.error("Gagal memuat data dari localStorage:", e);
+            }
+            updateSoundUI();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    available: state.available,
+                    used: state.used,
+                    soundEnabled: state.soundEnabled
+                }));
+            } catch (e) {
+                console.error("Gagal menyimpan data:", e);
+            }
+        }
+
+        // ==========================================
+        // EFEK SUARA (TONE.JS)
+        // ==========================================
+        async function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.2 }
+                }).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playTickSound(step) {
+            if (!state.soundEnabled || !synth) return;
+            try {
+                const notes = ["C5", "D5", "E5", "G5", "A5"];
+                const note = notes[step % notes.length];
+                synth.triggerAttackRelease(note, "32n");
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            if (!state.soundEnabled || !synth) return;
+            try {
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "16n", now);
+                synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                synth.triggerAttackRelease("G5", "16n", now + 0.16);
+                synth.triggerAttackRelease("C6", "4n", now + 0.24);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            updateSoundUI();
+            showToast(state.soundEnabled ? "Efek suara diaktifkan" : "Efek suara dimatikan", "info");
+        }
+
+        function updateSoundUI() {
+            const icon = document.getElementById('soundIcon');
+            const text = document.getElementById('soundText');
+            if (state.soundEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                icon.classList.remove('text-slate-400');
+                icon.classList.add('text-emerald-400');
+                text.textContent = "Suara Aktif";
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                icon.classList.remove('text-emerald-400');
+                icon.classList.add('text-slate-400');
+                text.textContent = "Suara Mati";
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // LOGIKA PENGACAKAN (RANDOM PICKER)
+        // ==========================================
+        async function startRandomPick() {
+            if (state.isSpinning) return;
+
+            if (state.available.length === 0) {
+                showToast("Semua surah sudah diujikan! Tambahkan surah baru atau reset riwayat.", "warning");
+                return;
+            }
+
+            // Pastikan tampilan langsung terpusat ke panggung undian
+            document.getElementById('stageSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            await initAudio();
+            state.isSpinning = true;
+
+            const spinBtn = document.getElementById('spinBtn');
+            const spinBtnText = document.getElementById('spinBtnText');
+            const spinBtnIcon = document.getElementById('spinBtnIcon');
+            const sentenceDisplay = document.getElementById('sentenceDisplay');
+            const displayBox = document.getElementById('displayBox');
+            const stageCard = document.getElementById('stageCard');
+            const statusBadge = document.getElementById('statusBadge');
+            const sentenceMeta = document.getElementById('sentenceMeta');
+            const resultLabel = document.getElementById('resultLabel');
+            const spinProgressWrapper = document.getElementById('spinProgressWrapper');
+            const spinProgressBar = document.getElementById('spinProgressBar');
+            const spinCountdownText = document.getElementById('spinCountdownText');
+            const spotlightBg = document.getElementById('spotlightBg');
+
+            // Reset efek pemenang sebelumnya
+            spotlightBg.className = "absolute inset-0 bg-gradient-to-b from-amber-400/0 via-amber-400/0 to-amber-400/0 pointer-events-none transition-all duration-700";
+            stageCard.classList.add('animate-glow', 'ring-4', 'ring-indigo-400/50');
+            displayBox.className = "w-full max-w-4xl mx-auto px-6 py-8 sm:py-10 rounded-3xl bg-indigo-50/80 border-2 border-indigo-200/80 shadow-inner transition-all duration-300";
+
+            // Ubah tampilan saat proses mengacak
+            spinBtn.disabled = true;
+            spinBtnText.textContent = "Sedang Mengacak...";
+            spinBtnIcon.classList.add('animate-spin');
+            sentenceMeta.classList.add('hidden');
+            resultLabel.classList.remove('hidden');
+            resultLabel.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-emerald-600 animate-spin"></i> <span>Mengacak Undian Peserta...</span>`;
+            lucide.createIcons();
+
+            // Tampilkan progress bar durasi acak
+            spinProgressWrapper.classList.remove('hidden');
+            spinProgressBar.style.width = '0%';
+
+            statusBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-800 shadow-sm";
+            statusBadge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span> Mengundi...`;
+
+            sentenceDisplay.className = "font-display font-extrabold text-2xl sm:text-4xl md:text-5xl text-indigo-900/80 leading-snug sm:leading-tight tracking-tight break-words rolling-text";
+
+            // Durasi pengacakan diperpanjang menjadi 4.5 detik (4500 ms) agar lebih menegangkan
+            const totalDuration = 4500;
+            const startTime = Date.now();
+            let intervalTime = 55;
+            let stepCount = 0;
+            let lastIndex = -1;
+
+            const spinStep = () => {
+                const now = Date.now();
+                const elapsed = now - startTime;
+                const progress = Math.min((elapsed / totalDuration) * 100, 100);
+                
+                spinProgressBar.style.width = `${progress}%`;
+
+                // Pilih surah acak sementara (usahakan berbeda dari frame sebelumnya jika > 1)
+                let randomIndex = Math.floor(Math.random() * state.available.length);
+                if (state.available.length > 1 && randomIndex === lastIndex) {
+                    randomIndex = (randomIndex + 1) % state.available.length;
+                }
+                lastIndex = randomIndex;
+
+                sentenceDisplay.textContent = state.available[randomIndex].text;
+                playTickSound(stepCount++);
+
+                if (elapsed < totalDuration) {
+                    // Perlambatan bertahap di 40% waktu terakhir untuk efek dramatis
+                    if (progress > 60 && progress <= 82) {
+                        intervalTime = 110;
+                        spinCountdownText.textContent = "Mengacak undian secara acak...";
+                    } else if (progress > 82) {
+                        intervalTime = 210;
+                        spinCountdownText.textContent = "Hampir terpilih...";
+                    } else {
+                        spinCountdownText.textContent = "Mengacak undian secara acak...";
+                    }
+                    setTimeout(spinStep, intervalTime);
+                } else {
+                    spinProgressBar.style.width = '100%';
+                    setTimeout(() => {
+                        finalizeSelection();
+                    }, 180);
+                }
+            };
+
+            spinStep();
+        }
+
+        function finalizeSelection() {
+            // Pilih index pemenang secara acak murni
+            const winnerIndex = Math.floor(Math.random() * state.available.length);
+            const selectedItem = state.available[winnerIndex];
+
+            // Hapus dari daftar tersedia (available) agar tidak muncul kembali
+            state.available.splice(winnerIndex, 1);
+
+            // Masukkan ke daftar riwayat (used) di urutan paling atas
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            
+            const usedEntry = {
+                ...selectedItem,
+                pickedAt: timeString
+            };
+            state.used.unshift(usedEntry);
+            state.current = usedEntry;
+            state.isSpinning = false;
+
+            saveState();
+
+            // Perbarui UI Hasil Akhir dengan efek perayaan
+            const spinBtn = document.getElementById('spinBtn');
+            const spinBtnText = document.getElementById('spinBtnText');
+            const spinBtnIcon = document.getElementById('spinBtnIcon');
+            const sentenceDisplay = document.getElementById('sentenceDisplay');
+            const displayBox = document.getElementById('displayBox');
+            const stageCard = document.getElementById('stageCard');
+            const statusBadge = document.getElementById('statusBadge');
+            const sentenceMeta = document.getElementById('sentenceMeta');
+            const resultLabel = document.getElementById('resultLabel');
+            const spinProgressWrapper = document.getElementById('spinProgressWrapper');
+            const spotlightBg = document.getElementById('spotlightBg');
+
+            spinProgressWrapper.classList.add('hidden');
+            spinBtnIcon.classList.remove('animate-spin');
+            stageCard.classList.remove('animate-glow', 'ring-indigo-400/50');
+            stageCard.classList.add('ring-4', 'ring-emerald-400/60');
+            spotlightBg.className = "absolute inset-0 bg-gradient-to-b from-amber-300/15 via-transparent to-emerald-400/15 pointer-events-none transition-all duration-700";
+
+            displayBox.className = "w-full max-w-4xl mx-auto px-6 py-8 sm:py-10 rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-indigo-50/70 border-2 border-emerald-300 shadow-lg transition-all duration-300";
+            
+            sentenceDisplay.className = "font-display font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-emerald-800 leading-snug sm:leading-tight tracking-tight break-words winner-reveal";
+            sentenceDisplay.textContent = selectedItem.text;
+
+            resultLabel.innerHTML = `<i data-lucide="award" class="w-4 h-4 text-amber-500"></i> <span class="text-emerald-700">Undian Terpilih untuk Peserta</span>`;
+            sentenceMeta.classList.remove('hidden');
+
+            statusBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 shadow-sm";
+            statusBadge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Terpilih`;
+
+            spinBtn.disabled = state.available.length === 0;
+            spinBtnText.textContent = state.available.length > 0 ? "Acak Undian Berikutnya" : "Semua Undian Selesai";
+
+            playWinSound();
+            triggerConfetti();
+            renderAll();
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 80,
+                    origin: { y: 0.55 },
+                    colors: ['#4f46e5', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899']
+                });
+            }
+        }
+
+        // ==========================================
+        // MANAJEMEN DAFTAR SURAH
+        // ==========================================
+        function addSentences() {
+            const input = document.getElementById('sentenceInput');
+            const rawText = input.value.trim();
+
+            if (!rawText) {
+                showToast("Silakan ketik minimal satu nama surah terlebih dahulu.", "warning");
+                input.focus();
+                return;
+            }
+
+            // Pisahkan berdasarkan baris baru (Enter)
+            const lines = rawText.split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            if (lines.length === 0) return;
+
+            let addedCount = 0;
+            lines.forEach((line, index) => {
+                // Hindari duplikasi persis jika sudah ada di daftar tersedia
+                const exists = state.available.some(item => item.text.toLowerCase() === line.toLowerCase());
+                if (!exists) {
+                    state.available.push({
+                        id: Date.now() + index + Math.random(),
+                        text: line
+                    });
+                    addedCount++;
+                }
+            });
+
+            input.value = "";
+            saveState();
+            renderAll();
+
+            if (addedCount > 0) {
+                showToast(`Berhasil menambahkan ${addedCount} surah ke daftar undian.`, "success");
+            } else {
+                showToast("Surah tersebut sudah ada di dalam daftar tersedia.", "info");
+            }
+        }
+
+        function loadSampleSentences() {
+            let added = 0;
+            JUZ_30_SURAHS.forEach((text, idx) => {
+                const existsAvail = state.available.some(item => item.text === text);
+                const existsUsed = state.used.some(item => item.text === text);
+                if (!existsAvail && !existsUsed) {
+                    state.available.push({
+                        id: Date.now() + idx + Math.random(),
+                        text: text
+                    });
+                    added++;
+                }
+            });
+
+            saveState();
+            renderAll();
+            if (added > 0) {
+                showToast(`${added} surah Juz 30 (Juz 'Amma) berhasil ditambahkan.`, "success");
+            } else {
+                showToast("Semua surah Juz 30 sudah ada dalam daftar.", "info");
+            }
+        }
+
+        function loadAll114Surahs() {
+            let added = 0;
+            ALL_114_SURAHS.forEach((text, idx) => {
+                const existsAvail = state.available.some(item => item.text === text);
+                const existsUsed = state.used.some(item => item.text === text);
+                if (!existsAvail && !existsUsed) {
+                    state.available.push({
+                        id: Date.now() + idx + Math.random(),
+                        text: text
+                    });
+                    added++;
+                }
+            });
+
+            saveState();
+            renderAll();
+            if (added > 0) {
+                showToast(`${added} surah Al-Qur'an berhasil ditambahkan ke bank undian.`, "success");
+            } else {
+                showToast("Seluruh 114 surah Al-Qur'an sudah ada dalam daftar.", "info");
+            }
+        }
+
+        function deleteAvailableSentence(id) {
+            state.available = state.available.filter(item => item.id !== id);
+            saveState();
+            renderAll();
+            showToast("Surah dihapus dari daftar.", "info");
+        }
+
+        function restoreSingleSentence(id) {
+            const index = state.used.findIndex(item => item.id === id);
+            if (index !== -1) {
+                const [restored] = state.used.splice(index, 1);
+                delete restored.pickedAt;
+                state.available.push(restored);
+                saveState();
+                renderAll();
+                showToast("Surah dikembalikan ke daftar undian.", "success");
+            }
+        }
+
+        function resetUsedSentences() {
+            if (state.used.length === 0) return;
+            const restoredItems = state.used.map(item => ({
+                id: item.id,
+                text: item.text
+            }));
+            state.available = [...state.available, ...restoredItems];
+            state.used = [];
+            state.current = null;
+
+            resetMainDisplay();
+            saveState();
+            renderAll();
+            showToast("Semua surah telah dikembalikan ke daftar undian!", "success");
+        }
+
+        function clearAllSentences() {
+            state.available = [];
+            state.used = [];
+            state.current = null;
+
+            resetMainDisplay();
+            saveState();
+            renderAll();
+            showToast("Seluruh database telah dikosongkan.", "info");
+        }
+
+        function resetMainDisplay() {
+            const sentenceDisplay = document.getElementById('sentenceDisplay');
+            const displayBox = document.getElementById('displayBox');
+            const stageCard = document.getElementById('stageCard');
+            const sentenceMeta = document.getElementById('sentenceMeta');
+            const resultLabel = document.getElementById('resultLabel');
+            const statusBadge = document.getElementById('statusBadge');
+            const spotlightBg = document.getElementById('spotlightBg');
+
+            stageCard.classList.remove('ring-4', 'ring-emerald-400/60', 'ring-indigo-400/50', 'animate-glow');
+            spotlightBg.className = "absolute inset-0 bg-gradient-to-b from-amber-400/0 via-amber-400/0 to-amber-400/0 pointer-events-none transition-all duration-700";
+            displayBox.className = "w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 rounded-3xl transition-all duration-300";
+
+            sentenceDisplay.className = "font-display font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-slate-800 leading-snug sm:leading-tight tracking-tight break-words";
+            sentenceDisplay.textContent = 'Tekan tombol "Acak Undian" untuk memulai';
+            sentenceMeta.classList.add('hidden');
+            resultLabel.classList.add('hidden');
+
+            statusBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-100 text-indigo-800 shadow-sm";
+            statusBadge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span> Siap Mengundi`;
+        }
+
+        // ==========================================
+        // RENDER TAMPILAN DAFTAR & STATISTIK
+        // ==========================================
+        function renderAll() {
+            const total = state.available.length + state.used.length;
+            
+            // Update angka statistik
+            document.getElementById('remainingCount').textContent = state.available.length;
+            document.getElementById('usedCount').textContent = state.used.length;
+            document.getElementById('totalPoolBadge').textContent = `${total} Total`;
+            document.getElementById('availableTabCount').textContent = state.available.length;
+
+            // Update tombol utama & tombol reset
+            const spinBtn = document.getElementById('spinBtn');
+            const spinBtnText = document.getElementById('spinBtnText');
+            if (!state.isSpinning) {
+                spinBtn.disabled = state.available.length === 0;
+                if (state.available.length === 0 && total > 0) {
+                    spinBtnText.textContent = "Semua Surah Telah Diujikan";
+                } else if (total === 0) {
+                    spinBtnText.textContent = "Daftar Surah Kosong";
+                } else {
+                    spinBtnText.textContent = state.used.length > 0 ? "Acak Undian Berikutnya" : "Acak Undian Sekarang";
+                }
+            }
+
+            document.getElementById('resetUsedBtn').disabled = state.used.length === 0;
+
+            renderAvailableList();
+            renderHistoryList();
+            lucide.createIcons();
+        }
+
+        function renderAvailableList() {
+            const container = document.getElementById('availableList');
+            if (state.available.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+                        <p class="text-sm font-medium text-slate-500">Tidak ada surah tersisa</p>
+                        <p class="text-xs text-slate-400 mt-1">Tambahkan surah baru di atas atau kembalikan dari riwayat.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.available.map((item, index) => `
+                <div class="group flex items-start justify-between gap-2.5 p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-100 hover:border-emerald-200 transition-all">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <span class="flex-shrink-0 w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center mt-0.5">
+                            ${index + 1}
+                        </span>
+                        <p class="text-sm text-slate-700 font-medium leading-relaxed break-words">${escapeHTML(item.text)}</p>
+                    </div>
+                    <button onclick="deleteAvailableSentence(${item.id})" class="opacity-60 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all flex-shrink-0" title="Hapus surah ini">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('historyList');
+            if (state.used.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 px-4 bg-slate-50/70 rounded-2xl border border-slate-100">
+                        <p class="text-xs sm:text-sm text-slate-400">Belum ada surah yang diujikan kepada peserta.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.used.map((item, index) => {
+                const orderNumber = state.used.length - index;
+                return `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-emerald-50/40 border border-emerald-100/80">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <span class="flex-shrink-0 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mt-0.5">
+                            #${orderNumber}
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-sm text-slate-700 line-through decoration-slate-400/70 break-words">${escapeHTML(item.text)}</p>
+                            <span class="text-[11px] text-slate-400">Terpilih pukul ${item.pickedAt || '-'}</span>
+                        </div>
+                    </div>
+                    <button onclick="restoreSingleSentence(${item.id})" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium transition-colors flex-shrink-0" title="Kembalikan surah ini ke daftar undian">
+                        Pulihkan
+                    </button>
+                </div>
+            `}).join('');
+        }
+
+        // ==========================================
+        // UTILITAS & INTERAKSI TAMBAHAN
+        // ==========================================
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform translate-y-2 opacity-0 transition-all duration-300 pointer-events-auto max-w-sm`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            
+            container.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Custom Modal Handlers
+        function openConfirmModal(action) {
+            pendingModalAction = action;
+            const modal = document.getElementById('confirmModal');
+            const content = document.getElementById('confirmModalContent');
+            const title = document.getElementById('modalTitle');
+            const desc = document.getElementById('modalDescription');
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+
+            if (action === 'resetUsed') {
+                title.textContent = "Kembalikan Semua Riwayat?";
+                desc.textContent = "Semua surah yang sudah diujikan akan dikembalikan ke daftar undian sehingga dapat dipilih kembali pada putaran berikutnya.";
+                confirmBtn.className = "px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition-colors shadow-sm";
+                confirmBtn.onclick = () => {
+                    resetUsedSentences();
+                    closeConfirmModal();
+                };
+            } else if (action === 'clearAll') {
+                title.textContent = "Hapus Seluruh Database?";
+                desc.textContent = "Tindakan ini akan menghapus semua surah baik yang tersedia maupun yang ada di riwayat. Data tidak dapat dikembalikan.";
+                confirmBtn.className = "px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors shadow-sm";
+                confirmBtn.onclick = () => {
+                    clearAllSentences();
+                    closeConfirmModal();
+                };
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            requestAnimationFrame(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            const content = document.getElementById('confirmModalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                pendingModalAction = null;
+            }, 200);
+        }
+    </script>
+</body>
+</html>
