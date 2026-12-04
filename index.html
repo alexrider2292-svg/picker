@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Random Picker</title>
+    <title>Random Picker - MTsN 1 Luwu Timur</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Inter & Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Tone.js untuk efek suara tanpa file eksternal -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <!-- Canvas Confetti untuk efek perayaan saat kalimat terpilih -->
+    <!-- Canvas Confetti untuk efek perayaan saat undian terpilih -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -75,6 +75,14 @@
         .winner-reveal {
             animation: winnerPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(14px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .sambung-reveal {
+            animation: slideUpFade 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+            opacity: 0;
+        }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white overflow-x-hidden">
@@ -83,12 +91,12 @@
     <header class="w-full border-b border-white/10 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                    <img src="mtsn.png" alt="Logo MTsN" style="height: 40px; width: 40px; object-fit: contain; border-radius: 8px;">
+                <img src="mtsn.png" alt="Logo MTsN" onerror="this.style.display='none'" style="height: 40px; width: 40px; object-fit: contain; border-radius: 8px;">
                 <div>
                     <h1 class="font-display font-bold text-base sm:text-lg tracking-tight text-white leading-tight">
                         Random Picker 
                     </h1>
-                    <h1 class="font-bold text-amber-400">MTSN 1 Luwu Timur</h1>
+                    <h1 class="font-bold text-amber-400 text-xs sm:text-sm">MTSN 1 Luwu Timur</h1>
                 </div>
             </div>
 
@@ -149,27 +157,38 @@
                         </span>
                     </div>
                 </div>
-                    <!-- Wadah Logo Kegiatan -->
-                    <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-top:20px;">
+
+                <!-- Wadah Logo Kegiatan -->
+                <div class="flex justify-center items-center gap-5 mt-5 z-10">
                     <!-- Logo 1 -->
-                    <img src="mtsn.png" alt="Logo Kegiatan 1" style="height: 150px; width: auto; object-fit: contain;">
-  
+                    <img src="mtsn.png" alt="Logo Kegiatan 1" onerror="this.style.display='none'" class="h-24 sm:h-32 w-auto object-contain">
                     <!-- Logo 2 -->
-                    <img src="porseda.png" alt="Logo Kegiatan 2" style="height: 150px; width: auto; object-fit: contain;">
-                    </div>
+                    <img src="porseda.png" alt="Logo Kegiatan 2" onerror="this.style.display='none'" class="h-24 sm:h-32 w-auto object-contain">
+                </div>
 
                 <!-- Area Tengah: Tampilan Surah & Tombol Acak Langsung di Bawahnya -->
-                <div class="my-auto py-8 sm:py-10 w-full flex flex-col items-center justify-center text-center z-10">
-                    <div id="resultLabel" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 text-xs uppercase tracking-widest font-extrabold text-slate-500 mb-5 hidden">
+                <div class="my-auto py-6 sm:py-8 w-full flex flex-col items-center justify-center text-center z-10">
+                    <div id="resultLabel" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 text-xs sm:text-sm uppercase tracking-widest font-extrabold text-slate-600 mb-4 hidden">
                         <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
-                        <span>Surah Ujian Peserta</span>
+                        <span>Bacakan Surah</span>
                     </div>
                     
-                    <!-- Bingkai Teks Surah -->
+                    <!-- Bingkai Teks Surah Utama -->
                     <div id="displayBox" class="w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 rounded-3xl transition-all duration-300">
                         <p id="sentenceDisplay" class="font-display font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-slate-800 leading-snug sm:leading-tight tracking-tight break-words">
                             Tekan tombol "Acak Undian" untuk memulai
                         </p>
+
+                        <!-- BAGIAN KHUSUS TASMI: SAMBUNG AYAT (3 SURAH SEJAJAR) -->
+                        <div id="sambungAyatContainer" class="hidden mt-7 pt-6 border-t-2 border-dashed border-emerald-200/90 sambung-reveal">
+                            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-indigo-100/90 text-indigo-800 text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-4 shadow-sm">
+                                <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+                                <span>Sambung Ayat</span>
+                            </div>
+                            <div id="sambungAyatGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 text-center">
+                                <!-- 3 Kartu Sambung Ayat Dirender di Sini -->
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Indikator Progress Bar saat Mengacak -->
@@ -219,7 +238,7 @@
                         </div>
                         <div>
                             <h2 class="font-display font-bold text-lg text-slate-800">Database Undian</h2>
-                            <p class="text-xs text-slate-500">Daftar  yang siap diundi</p>
+                            <p class="text-xs text-slate-500">Daftar surah & paket tasmi yang siap diundi</p>
                         </div>
                     </div>
                     <span id="totalPoolBadge" class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-100">
@@ -239,7 +258,12 @@
                             <i data-lucide="plus" class="w-4 h-4"></i>
                             Tambah Database
                         </button>
-                        <button onclick="loadSampleSentences()" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors" title="Muat 37 Surah Juz 'Amma">
+                        <!-- TOMBOL BARU: TASMI -->
+                        <button onclick="loadTasmiDatabase()" class="py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm" title="Muat 23 Paket Soal Tasmi & Sambung Ayat">
+                            <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+                            + Tasmi
+                        </button>
+                        <button onclick="loadSampleSentences()" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors" title="Muat Daftar Surah Pilihan">
                             + Juz 30
                         </button>
                         <button onclick="loadAll114Surahs()" class="py-2.5 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-xs font-bold transition-colors" title="Muat Seluruh 114 Surah Al-Qur'an">
@@ -315,9 +339,36 @@
         // ==========================================
         // STATE & PENYIMPANAN DATA
         // ==========================================
-        const STORAGE_KEY = 'porseda_random_surah_v1';
+        const STORAGE_KEY = 'porseda_random_surah_v2';
         
-        // Daftar 37 Surah Juz 'Amma (Juz 30) sebagai preset bawaan
+        // Database Khusus Paket Tasmi (Sesuai Tabel Gambar: 23 Paket)
+        const TASMI_DATABASE = [
+            { text: "Al-Bayyinah", sambung: ["At takwir ayat 3", "Al Insyiqaq ayat 4", "Al Balad ayat 5"] },
+            { text: "At-takatsur", sambung: ["An Naba ayat 6", "Al Infitar ayat 5", "At tariq ayat 4"] },
+            { text: "Alaq", sambung: ["Abasa ayat 3", "Al muthaffifin ayat 7", "Al ghasyiyah ayat 8"] },
+            { text: "At-Thariq", sambung: ["An naziat ayat 10", "Al buruj ayat 4", "Al a'la ayat 7"] },
+            { text: "Al-Bayyinah", sambung: ["Al Insyiqaq ayat 6", "At Tariq ayat 5", "Al Fajr ayat 9"] },
+            { text: "Al-Humazah", sambung: ["Al Muthaffifin ayat 11", "Al a'la ayat 7", "al Bayyinah ayat 2"] },
+            { text: "Al-alaq", sambung: ["Al infitar ayat 6", "Al ghasyiyah ayat 4-5", "Al balad ayat 4"] },
+            { text: "Al-Qaariah", sambung: ["An Naba ayat 8", "Abasa ayat 4", "Al a'la ayat 6"] },
+            { text: "Al-Adiyat", sambung: ["Al buruj ayat 7", "Al fajr ayat 5", "As syam ayat 1"] },
+            { text: "Az-zalsalah", sambung: ["An naziat ayat 12", "At takwir ayat 5", "Al bayyinah ayat 4"] },
+            { text: "Al-Qadr", sambung: ["At takwir ayat 7", "al buruj ayat 8", "al lail ayat 1"] },
+            { text: "At-takatsur", sambung: ["abasa ayat 4", "al infitar ayat 3-4", "al alaq ayat 3"] },
+            { text: "At-thariq", sambung: ["al afajr ayat 6", "al balad ayat 4", "al bayyinah ayat 1"] },
+            { text: "Az-zalsalah", sambung: ["al mutaffifin ayat 2", "al ghasyiyah ayat 6", "al a'la ayat 9"] },
+            { text: "Al-Humazah", sambung: ["an naba'ayat 3", "at takwir ayat 2", "at tariq ayat 5"] },
+            { text: "Al-Qadr", sambung: ["al buruj ayat 4", "al a'la ayat 5", "al balad ayat 5"] },
+            { text: "Al-Qaariah", sambung: ["an naziat ayat 11", "al fajr ayat 8", "as syam ayat 1"] },
+            { text: "Ad-dhuha", sambung: ["al infitar ayat 2", "al balad ayat 1", "al alaq ayat 2"] },
+            { text: "Athariq", sambung: ["al insiqaq ayat 5", "al buruj ayat 2-3", "al bayyibah ayat 4"] },
+            { text: "Al-Qadr", sambung: ["at takwir ayat 5-6", "at tariq ayat 1-2", "al ghasyiyah ayat 7"] },
+            { text: "Az-zalsalah", sambung: ["al mutaffifin ayat 11", "al a'la ayat 7", "al balad ayat 4"] },
+            { text: "Al-Humazah", sambung: ["al fajr ayat 8", "at tariq ayat 4", "al buruj ayat 7"] },
+            { text: "At-Takatsur", sambung: ["An naba' ayat 6", "al infitar ayat 7", "al alaq ayat 5"] }
+        ];
+
+        // Daftar Surah Pilihan (Juz 30 preset)
         const JUZ_30_SURAHS = [
             "QS. An-Nisa Ayat 3 Dst",
             "QS. Al-Maida Ayat 3",
@@ -373,8 +424,8 @@
         ];
 
         let state = {
-            available: [], // Array objek { id, text }
-            used: [],      // Array objek { id, text, pickedAt }
+            available: [], // Array objek { id, text, sambung?: string[] }
+            used: [],      // Array objek { id, text, sambung?: string[], pickedAt }
             current: null, // Objek surah yang sedang tampil di layar utama
             soundEnabled: true,
             isSpinning: false
@@ -401,10 +452,11 @@
                     state.used = parsed.used || [];
                     state.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : true;
                 } else {
-                    // Muat surah Juz 30 (Juz 'Amma) sebagai bawaan awal agar langsung siap dipakai
-                    state.available = JUZ_30_SURAHS.map((text, idx) => ({
-                        id: Date.now() + idx,
-                        text: text
+                    // Muat paket Tasmi sebagai bawaan awal agar langsung siap dipakai
+                    state.available = TASMI_DATABASE.map((item, idx) => ({
+                        id: Date.now() + idx + Math.random(),
+                        text: item.text,
+                        sambung: [...item.sambung]
                     }));
                     saveState();
                 }
@@ -514,6 +566,10 @@
             const spinProgressBar = document.getElementById('spinProgressBar');
             const spinCountdownText = document.getElementById('spinCountdownText');
             const spotlightBg = document.getElementById('spotlightBg');
+            const sambungAyatContainer = document.getElementById('sambungAyatContainer');
+
+            // Sembunyikan bagian Sambung Ayat selama proses pengacakan berlangsung
+            sambungAyatContainer.classList.add('hidden');
 
             // Reset efek pemenang sebelumnya
             spotlightBg.className = "absolute inset-0 bg-gradient-to-b from-amber-400/0 via-amber-400/0 to-amber-400/0 pointer-events-none transition-all duration-700";
@@ -526,7 +582,7 @@
             spinBtnIcon.classList.add('animate-spin');
             sentenceMeta.classList.add('hidden');
             resultLabel.classList.remove('hidden');
-            resultLabel.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-emerald-600 animate-spin"></i> <span>Mengacak Undian Peserta...</span>`;
+            resultLabel.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-emerald-600 animate-spin"></i> <span>Mengacak Bacakan Surah...</span>`;
             lucide.createIcons();
 
             // Tampilkan progress bar durasi acak
@@ -538,7 +594,7 @@
 
             sentenceDisplay.className = "font-display font-extrabold text-2xl sm:text-4xl md:text-5xl text-indigo-900/80 leading-snug sm:leading-tight tracking-tight break-words rolling-text";
 
-            // Durasi pengacakan diperpanjang menjadi 4.5 detik (4500 ms) agar lebih menegangkan
+            // Durasi pengacakan 4.5 detik (4500 ms)
             const totalDuration = 4500;
             const startTime = Date.now();
             let intervalTime = 55;
@@ -552,7 +608,7 @@
                 
                 spinProgressBar.style.width = `${progress}%`;
 
-                // Pilih surah acak sementara (usahakan berbeda dari frame sebelumnya jika > 1)
+                // Pilih surah acak sementara (hanya menampilkan nama surah utama)
                 let randomIndex = Math.floor(Math.random() * state.available.length);
                 if (state.available.length > 1 && randomIndex === lastIndex) {
                     randomIndex = (randomIndex + 1) % state.available.length;
@@ -563,15 +619,14 @@
                 playTickSound(stepCount++);
 
                 if (elapsed < totalDuration) {
-                    // Perlambatan bertahap di 40% waktu terakhir untuk efek dramatis
                     if (progress > 60 && progress <= 82) {
                         intervalTime = 110;
-                        spinCountdownText.textContent = "Mengacak undian secara acak...";
+                        spinCountdownText.textContent = "Mengacak bacakan surah...";
                     } else if (progress > 82) {
                         intervalTime = 210;
                         spinCountdownText.textContent = "Hampir terpilih...";
                     } else {
-                        spinCountdownText.textContent = "Mengacak undian secara acak...";
+                        spinCountdownText.textContent = "Mengacak bacakan surah...";
                     }
                     setTimeout(spinStep, intervalTime);
                 } else {
@@ -619,6 +674,8 @@
             const resultLabel = document.getElementById('resultLabel');
             const spinProgressWrapper = document.getElementById('spinProgressWrapper');
             const spotlightBg = document.getElementById('spotlightBg');
+            const sambungAyatContainer = document.getElementById('sambungAyatContainer');
+            const sambungAyatGrid = document.getElementById('sambungAyatGrid');
 
             spinProgressWrapper.classList.add('hidden');
             spinBtnIcon.classList.remove('animate-spin');
@@ -631,7 +688,32 @@
             sentenceDisplay.className = "font-display font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-emerald-800 leading-snug sm:leading-tight tracking-tight break-words winner-reveal";
             sentenceDisplay.textContent = selectedItem.text;
 
-            resultLabel.innerHTML = `<i data-lucide="award" class="w-4 h-4 text-amber-500"></i> <span class="text-emerald-700">Undian Terpilih untuk Peserta</span>`;
+            // Tampilkan label "Bacakan Surah"
+            resultLabel.classList.remove('hidden');
+            resultLabel.innerHTML = `<i data-lucide="book-open" class="w-4 h-4 text-emerald-600"></i> <span class="text-emerald-800">Bacakan Surah</span>`;
+
+            // Jika item terpilih memiliki data sambung ayat (3 surah sejajar), tampilkan di bawahnya
+            if (selectedItem.sambung && Array.isArray(selectedItem.sambung) && selectedItem.sambung.length > 0) {
+                sambungAyatGrid.innerHTML = selectedItem.sambung.map((ayat, idx) => `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-white/95 border-2 border-indigo-100 shadow-sm flex flex-col items-center justify-center gap-1.5 hover:border-indigo-300 transition-all">
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[11px] font-extrabold uppercase tracking-wider">
+                            Ayat ${idx + 1}
+                        </span>
+                        <p class="font-display font-bold text-base sm:text-lg md:text-xl text-slate-800 leading-snug">
+                            ${escapeHTML(ayat)}
+                        </p>
+                    </div>
+                `).join('');
+                
+                // Reset animasi dan tampilkan container sambung ayat
+                sambungAyatContainer.classList.remove('hidden');
+                sambungAyatContainer.style.animation = 'none';
+                sambungAyatContainer.offsetHeight; // trigger reflow
+                sambungAyatContainer.style.animation = null;
+            } else {
+                sambungAyatContainer.classList.add('hidden');
+            }
+
             sentenceMeta.classList.remove('hidden');
 
             statusBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 shadow-sm";
@@ -657,8 +739,36 @@
         }
 
         // ==========================================
-        // MANAJEMEN DAFTAR SURAH
+        // MANAJEMEN DAFTAR SURAH & DATABASE TASMI
         // ==========================================
+        function loadTasmiDatabase() {
+            let added = 0;
+            TASMI_DATABASE.forEach((item, idx) => {
+                // Karena di tabel ada nama surah sama dengan kombinasi sambung ayat berbeda,
+                // kita cek duplikasi berdasarkan kombinasi nama surah + 3 sambung ayatnya
+                const signature = `${item.text}|${item.sambung.join('|')}`;
+                const existsAvail = state.available.some(a => `${a.text}|${(a.sambung || []).join('|')}` === signature);
+                const existsUsed = state.used.some(u => `${u.text}|${(u.sambung || []).join('|')}` === signature);
+
+                if (!existsAvail && !existsUsed) {
+                    state.available.push({
+                        id: Date.now() + idx + Math.random(),
+                        text: item.text,
+                        sambung: [...item.sambung]
+                    });
+                    added++;
+                }
+            });
+
+            saveState();
+            renderAll();
+            if (added > 0) {
+                showToast(`${added} paket soal Tasmi & Sambung Ayat berhasil ditambahkan!`, "success");
+            } else {
+                showToast("Semua 23 paket soal Tasmi sudah ada dalam daftar.", "info");
+            }
+        }
+
         function addSentences() {
             const input = document.getElementById('sentenceInput');
             const rawText = input.value.trim();
@@ -678,12 +788,22 @@
 
             let addedCount = 0;
             lines.forEach((line, index) => {
-                // Hindari duplikasi persis jika sudah ada di daftar tersedia
-                const exists = state.available.some(item => item.text.toLowerCase() === line.toLowerCase());
+                // Mendukung juga format manual jika dipisah dengan tanda '|' misalnya: Al-Bayyinah | Ayat 1 | Ayat 2 | Ayat 3
+                const parts = line.split('|').map(p => p.trim()).filter(p => p.length > 0);
+                const mainSurah = parts[0];
+                const sambungList = parts.length > 1 ? parts.slice(1) : undefined;
+
+                const signature = `${mainSurah.toLowerCase()}|${(sambungList || []).join('|').toLowerCase()}`;
+                const exists = state.available.some(item => {
+                    const itemSig = `${item.text.toLowerCase()}|${(item.sambung || []).join('|').toLowerCase()}`;
+                    return itemSig === signature;
+                });
+
                 if (!exists) {
                     state.available.push({
                         id: Date.now() + index + Math.random(),
-                        text: line
+                        text: mainSurah,
+                        ...(sambungList ? { sambung: sambungList } : {})
                     });
                     addedCount++;
                 }
@@ -694,17 +814,17 @@
             renderAll();
 
             if (addedCount > 0) {
-                showToast(`Berhasil menambahkan ${addedCount} surah ke daftar undian.`, "success");
+                showToast(`Berhasil menambahkan ${addedCount} item ke daftar undian.`, "success");
             } else {
-                showToast("Surah tersebut sudah ada di dalam daftar tersedia.", "info");
+                showToast("Data tersebut sudah ada di dalam daftar tersedia.", "info");
             }
         }
 
         function loadSampleSentences() {
             let added = 0;
             JUZ_30_SURAHS.forEach((text, idx) => {
-                const existsAvail = state.available.some(item => item.text === text);
-                const existsUsed = state.used.some(item => item.text === text);
+                const existsAvail = state.available.some(item => item.text === text && !item.sambung);
+                const existsUsed = state.used.some(item => item.text === text && !item.sambung);
                 if (!existsAvail && !existsUsed) {
                     state.available.push({
                         id: Date.now() + idx + Math.random(),
@@ -717,7 +837,7 @@
             saveState();
             renderAll();
             if (added > 0) {
-                showToast(`${added} surah Juz 30 (Juz 'Amma) berhasil ditambahkan.`, "success");
+                showToast(`${added} surah Juz 30 berhasil ditambahkan.`, "success");
             } else {
                 showToast("Semua surah Juz 30 sudah ada dalam daftar.", "info");
             }
@@ -726,8 +846,8 @@
         function loadAll114Surahs() {
             let added = 0;
             ALL_114_SURAHS.forEach((text, idx) => {
-                const existsAvail = state.available.some(item => item.text === text);
-                const existsUsed = state.used.some(item => item.text === text);
+                const existsAvail = state.available.some(item => item.text === text && !item.sambung);
+                const existsUsed = state.used.some(item => item.text === text && !item.sambung);
                 if (!existsAvail && !existsUsed) {
                     state.available.push({
                         id: Date.now() + idx + Math.random(),
@@ -750,7 +870,7 @@
             state.available = state.available.filter(item => item.id !== id);
             saveState();
             renderAll();
-            showToast("Surah dihapus dari daftar.", "info");
+            showToast("Item dihapus dari daftar.", "info");
         }
 
         function restoreSingleSentence(id) {
@@ -761,16 +881,17 @@
                 state.available.push(restored);
                 saveState();
                 renderAll();
-                showToast("Surah dikembalikan ke daftar undian.", "success");
+                showToast("Item dikembalikan ke daftar undian.", "success");
             }
         }
 
         function resetUsedSentences() {
             if (state.used.length === 0) return;
-            const restoredItems = state.used.map(item => ({
-                id: item.id,
-                text: item.text
-            }));
+            const restoredItems = state.used.map(item => {
+                const copy = { ...item };
+                delete copy.pickedAt;
+                return copy;
+            });
             state.available = [...state.available, ...restoredItems];
             state.used = [];
             state.current = null;
@@ -778,7 +899,7 @@
             resetMainDisplay();
             saveState();
             renderAll();
-            showToast("Semua surah telah dikembalikan ke daftar undian!", "success");
+            showToast("Semua item telah dikembalikan ke daftar undian!", "success");
         }
 
         function clearAllSentences() {
@@ -800,6 +921,7 @@
             const resultLabel = document.getElementById('resultLabel');
             const statusBadge = document.getElementById('statusBadge');
             const spotlightBg = document.getElementById('spotlightBg');
+            const sambungAyatContainer = document.getElementById('sambungAyatContainer');
 
             stageCard.classList.remove('ring-4', 'ring-emerald-400/60', 'ring-indigo-400/50', 'animate-glow');
             spotlightBg.className = "absolute inset-0 bg-gradient-to-b from-amber-400/0 via-amber-400/0 to-amber-400/0 pointer-events-none transition-all duration-700";
@@ -807,6 +929,8 @@
 
             sentenceDisplay.className = "font-display font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] text-slate-800 leading-snug sm:leading-tight tracking-tight break-words";
             sentenceDisplay.textContent = 'Tekan tombol "Acak Undian" untuk memulai';
+            
+            sambungAyatContainer.classList.add('hidden');
             sentenceMeta.classList.add('hidden');
             resultLabel.classList.add('hidden');
 
@@ -853,25 +977,37 @@
                 container.innerHTML = `
                     <div class="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
                         <p class="text-sm font-medium text-slate-500">Tidak ada surah tersisa</p>
-                        <p class="text-xs text-slate-400 mt-1">Tambahkan surah baru di atas atau kembalikan dari riwayat.</p>
+                        <p class="text-xs text-slate-400 mt-1">Klik tombol "+ Tasmi" di atas atau kembalikan dari riwayat.</p>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = state.available.map((item, index) => `
+            container.innerHTML = state.available.map((item, index) => {
+                const hasSambung = item.sambung && item.sambung.length > 0;
+                return `
                 <div class="group flex items-start justify-between gap-2.5 p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-100 hover:border-emerald-200 transition-all">
                     <div class="flex items-start gap-2.5 min-w-0">
                         <span class="flex-shrink-0 w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center mt-0.5">
                             ${index + 1}
                         </span>
-                        <p class="text-sm text-slate-700 font-medium leading-relaxed break-words">${escapeHTML(item.text)}</p>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="text-sm text-slate-800 font-bold leading-relaxed break-words">${escapeHTML(item.text)}</p>
+                                ${hasSambung ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold">Tasmi</span>` : ''}
+                            </div>
+                            ${hasSambung ? `
+                                <p class="text-xs text-slate-500 mt-0.5 leading-snug">
+                                    Sambung: ${item.sambung.map(s => escapeHTML(s)).join(' &bull; ')}
+                                </p>
+                            ` : ''}
+                        </div>
                     </div>
-                    <button onclick="deleteAvailableSentence(${item.id})" class="opacity-60 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all flex-shrink-0" title="Hapus surah ini">
+                    <button onclick="deleteAvailableSentence(${item.id})" class="opacity-60 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all flex-shrink-0" title="Hapus item ini">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
-            `).join('');
+            `}).join('');
         }
 
         function renderHistoryList() {
@@ -887,6 +1023,7 @@
 
             container.innerHTML = state.used.map((item, index) => {
                 const orderNumber = state.used.length - index;
+                const hasSambung = item.sambung && item.sambung.length > 0;
                 return `
                 <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-emerald-50/40 border border-emerald-100/80">
                     <div class="flex items-start gap-3 min-w-0">
@@ -894,11 +1031,16 @@
                             #${orderNumber}
                         </span>
                         <div class="min-w-0">
-                            <p class="text-sm text-slate-700 line-through decoration-slate-400/70 break-words">${escapeHTML(item.text)}</p>
-                            <span class="text-[11px] text-slate-400">Terpilih pukul ${item.pickedAt || '-'}</span>
+                            <p class="text-sm font-semibold text-slate-700 line-through decoration-slate-400/70 break-words">${escapeHTML(item.text)}</p>
+                            ${hasSambung ? `
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Sambung: ${item.sambung.map(s => escapeHTML(s)).join(' &bull; ')}
+                                </p>
+                            ` : ''}
+                            <span class="text-[11px] text-slate-400 block mt-0.5">Terpilih pukul ${item.pickedAt || '-'}</span>
                         </div>
                     </div>
-                    <button onclick="restoreSingleSentence(${item.id})" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium transition-colors flex-shrink-0" title="Kembalikan surah ini ke daftar undian">
+                    <button onclick="restoreSingleSentence(${item.id})" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium transition-colors flex-shrink-0" title="Kembalikan item ini ke daftar undian">
                         Pulihkan
                     </button>
                 </div>
